@@ -1,5 +1,6 @@
 //! Dibuja la interfaz en archivos PNG sin abrir ninguna ventana.
-//! Uso: cargo run --example preview -- <carpeta>
+//! Uso: cargo run --example preview -- <carpeta> [captura.png]
+//! Con una captura de 1920×1080 genera las imágenes del README sobre ella, a escala 150 %.
 
 use std::path::PathBuf;
 use std::sync::Arc;
@@ -102,11 +103,54 @@ fn annotate(s: &mut Stage) {
     s.click(960.0, 170.0);
 }
 
+fn write(s: &mut Stage, at: (f32, f32), text: &str) {
+    s.key(egui::Key::T);
+    s.click(at.0, at.1);
+    s.h.event(egui::Event::Text(text.into()));
+    s.h.run_steps(3);
+    s.key(egui::Key::Escape);
+}
+
+const README: &[(&str, ThemeChoice, Script)] = &[
+    ("editor", ThemeChoice::Dark, |s| {
+        s.drag((120.0, 50.0), (1100.0, 590.0));
+        s.key(egui::Key::X);
+        s.drag((985.0, 75.0), (1090.0, 160.0));
+        s.key(egui::Key::R);
+        s.drag((490.0, 128.0), (625.0, 262.0));
+        s.key(egui::Key::A);
+        s.drag((800.0, 330.0), (642.0, 215.0));
+        write(s, (742.0, 338.0), "Mira esto");
+        s.key(egui::Key::N);
+        s.click(300.0, 95.0);
+        s.click(560.0, 560.0);
+        s.key(egui::Key::I);
+        s.click(900.0, 270.0);
+        s.h.hover_at(pos2(1180.0, 640.0));
+        s.h.run_steps(3);
+    }),
+    ("flechas", ThemeChoice::Dark, |s| {
+        s.drag((120.0, 50.0), (1100.0, 590.0));
+        s.key(egui::Key::A);
+        s.drag((960.0, 150.0), (640.0, 190.0));
+        s.click_label("Forma");
+    }),
+    ("inicio", ThemeChoice::Dark, |s| {
+        s.h.hover_at(pos2(760.0, 300.0));
+        s.h.run_steps(3);
+    }),
+];
+
 fn main() {
     let out = PathBuf::from(std::env::args().nth(1).expect("indica la carpeta de salida"));
     std::fs::create_dir_all(&out).unwrap();
     let renderer = Arc::new(SkiaRenderer::default());
-    let size = vec2(1280.0, 760.0);
+    let photo = std::env::args().nth(2).map(|p| {
+        let i = ::image::open(p).expect("no se pudo leer la captura").into_rgba8();
+        RasterImage::new(i.width(), i.height(), i.into_raw())
+    });
+    let ppp = if photo.is_some() { 1.5 } else { 1.0 };
+    let size = photo.as_ref().map_or(vec2(1280.0, 760.0), |i| vec2(i.width as f32, i.height as f32) / ppp);
 
     let scenes: &[(&str, ThemeChoice, Script)] = &[
         ("1-inicio", ThemeChoice::Dark, |s| {
@@ -170,14 +214,16 @@ fn main() {
             s.h.run_steps(3);
         }),
     ];
+    let scenes = if photo.is_some() { README } else { scenes };
     for (name, theme, script) in scenes {
         let settings = Settings { theme: *theme, ..Settings::default() };
         let windows = vec![Rect::from_xywh(140.0, 90.0, 900.0, 560.0)];
-        let shot = desktop(&renderer, size.x as u32, size.y as u32);
+        let shot =
+            photo.clone().unwrap_or_else(|| desktop(&renderer, size.x as u32, size.y as u32));
         let session = EditorSession::new(shot, ScreenLayout { windows, ..Default::default() }, &settings, renderer.clone());
         let state = (EditorView::new(session, renderer.clone(), false), settings);
         let mut ready = false;
-        let h = Harness::builder().with_size(size).build_ui_state(
+        let h = Harness::builder().with_size(size).with_pixels_per_point(ppp).build_ui_state(
             move |ui, state: &mut (EditorView, Settings)| {
                 let t = Theme::new(&state.1);
                 if !ready {
@@ -207,8 +253,10 @@ fn main() {
     let mut ready = false;
     let mut settings = Settings::default();
     let mut view = SettingsView::default();
-    view.rejected.push("PrintScreen".into());
-    let mut h = Harness::builder().with_size(vec2(600.0, 680.0)).build_ui(move |ui| {
+    if photo.is_none() {
+        view.rejected.push("PrintScreen".into());
+    }
+    let mut h = Harness::builder().with_size(vec2(600.0, 680.0)).with_pixels_per_point(ppp).build_ui(move |ui| {
         let t = Theme::new(&settings);
         if !ready {
             install_fonts(ui.ctx());

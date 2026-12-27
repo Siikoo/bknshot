@@ -15,7 +15,7 @@ Todo es local: sin subidas, sin cuentas y sin telemetría.
 
 </div>
 
-![Editor con una captura anotada](docs/editor.png)
+![Editor con una captura anotada](docs/editor.jpg)
 
 ## Características
 
@@ -27,7 +27,7 @@ Todo es local: sin subidas, sin cuentas y sin telemetría.
 - **Marco con fondo** para presentar la captura.
 - **Ligero:** unos 14 MB de memoria en reposo.
 
-![Formas de flecha](docs/flechas.png)
+![Formas de flecha](docs/flechas.jpg)
 
 ## Instalación
 
@@ -58,6 +58,8 @@ El resultado debe coincidir con la línea de ese archivo en `SHA256SUMS.txt`, si
 ## Uso
 
 bknshot vive en la bandeja del sistema: clic izquierdo para capturar, clic derecho para el menú.
+
+![Pantalla al empezar una captura](docs/inicio.jpg)
 
 | Atajo global (configurable) | Acción |
 |---|---|

@@ -24,6 +24,7 @@ Se hablan con líneas de texto por la entrada y salida estándar (`application/s
 ```
 cargo test --workspace
 cargo run -p bknshot --example preview -- <carpeta>   # interfaz en PNG, sin abrir ventanas
+cargo run -p bknshot --example preview -- <carpeta> captura.png   # imágenes del README
 cargo run -p bknshot --example icon                   # logotipo e icono desde assets/logo.jpg
 ```
 
