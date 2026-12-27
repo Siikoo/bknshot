@@ -1,0 +1,10 @@
+[package]
+name = "bknshot-application"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+bknshot-domain.workspace = true
+serde.workspace = true
+thiserror.workspace = true
