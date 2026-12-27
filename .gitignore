@@ -1,0 +1,13 @@
+/target
+/dist
+
+# Original del logotipo, con metadatos. La copia limpia está en crates/app/assets/logo.jpg
+/bknshot.jpeg
+
+# Editores, sistema y configuración personal
+/.vscode/
+/.idea/
+.env*
+*.log
+Thumbs.db
+Desktop.ini

@@ -1,0 +1,4 @@
+# Incluye el entorno de C++ en el ejecutable: sin esto necesitaría VCRUNTIME140.dll, que no viene
+# con Windows y falta en un equipo recién instalado.
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]
