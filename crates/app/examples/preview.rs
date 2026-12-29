@@ -276,7 +276,7 @@ fn main() {
 fn help(out: &std::path::Path) {
     let cases = [
         ("ayuda-recortes", KeyConflict::SnippingTool, 190.0),
-        ("ayuda-lightshot", KeyConflict::Lightshot, 520.0),
+        ("ayuda-lightshot", KeyConflict::Lightshot, 210.0),
     ];
     for (name, conflict, height) in cases {
         let mut ready = false;

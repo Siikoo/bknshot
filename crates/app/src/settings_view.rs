@@ -23,6 +23,8 @@ pub struct SettingsView {
     recording: Option<usize>,
     /// Atajos que el sistema rechazó.
     pub rejected: Vec<String>,
+    /// Otros programas de captura abiertos.
+    pub others: Vec<&'static str>,
     /// Programas que se quedan con `Impr Pant`.
     pub conflicts: Vec<KeyConflict>,
     /// Cuándo se miraron por última vez.
@@ -241,7 +243,11 @@ impl SettingsView {
                     self.recording = None;
                 }
                 if self.rejected.contains(key) {
-                    ui.colored_label(t.danger, "Lo usa otro programa");
+                    let culprit = match self.others.as_slice() {
+                        [] => "Lo usa otro programa".to_owned(),
+                        names => format!("Ocupado: ¿{}?", names.join(" o ")),
+                    };
+                    ui.colored_label(t.danger, culprit);
                 }
             });
         }

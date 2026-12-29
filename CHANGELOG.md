@@ -1,5 +1,10 @@
 # Cambios
 
+## 0.1.2
+
+- Con Lightshot abierto recomienda desinstalarlo y abre la lista de aplicaciones de Windows.
+- Cuando un atajo está ocupado, nombra ShareX, Greenshot o Flameshot si están abiertos.
+
 ## 0.1.1
 
 - Detecta cuando `Impr Pant` abre Recortes o Lightshot y ayuda a liberarla desde Ajustes. Al abrir

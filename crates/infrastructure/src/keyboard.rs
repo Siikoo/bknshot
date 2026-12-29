@@ -10,6 +10,8 @@ use windows::Win32::System::Registry::{
     HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE, REG_DWORD, RRF_RT_REG_DWORD, RRF_RT_REG_SZ, RegGetValueW,
     RegSetKeyValueW,
 };
+use windows::Win32::UI::Shell::ShellExecuteW;
+use windows::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL;
 use windows::core::{PCWSTR, w};
 
 /// Desde esta compilación de Windows 11, `Impr Pant` abre Recortes si nadie ha elegido lo contrario.
@@ -17,6 +19,22 @@ const SNIPPING_BY_DEFAULT: u32 = 22621;
 
 pub fn detect(s: &Settings) -> Vec<KeyConflict> {
     key_conflicts(s, snipping_enabled(snipping_choice(), windows_build()), running("lightshot.exe"))
+}
+
+/// Otros programas de captura abiertos, para nombrarlos cuando un atajo está ocupado.
+pub fn other_capture_apps() -> Vec<&'static str> {
+    [("sharex.exe", "ShareX"), ("greenshot.exe", "Greenshot"), ("flameshot.exe", "Flameshot")]
+        .into_iter()
+        .filter_map(|(file, name)| running(file).then_some(name))
+        .collect()
+}
+
+/// Abre la lista de Windows desde la que se desinstala un programa.
+pub fn open_installed_apps() {
+    // SAFETY: cadenas constantes terminadas en cero.
+    unsafe {
+        ShellExecuteW(None, w!("open"), w!("ms-settings:appsfeatures"), None, None, SW_SHOWNORMAL)
+    };
 }
 
 /// Quita a Recortes la tecla `Impr Pant`. Es el mismo valor que cambia el interruptor de Windows.

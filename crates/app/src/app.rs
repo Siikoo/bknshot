@@ -595,6 +595,7 @@ impl App {
             // Si alguien suelta la tecla, hay que registrarla de nuevo.
             changed_keys |= found != view.conflicts;
             view.conflicts = found;
+            view.others = keyboard::other_capture_apps();
             view.checked = Some(Instant::now());
         }
         ctx.request_repaint_after(RECHECK);

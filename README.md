@@ -81,14 +81,18 @@ Windows 11 lo hace por defecto. En Ajustes de bknshot, pulsa **Usar Impr Pant pa
 Recortes se sigue abriendo, cierra sesión y vuelve a entrar. Al desinstalar, Windows recupera su
 comportamiento por defecto.
 
+La versión portátil no tiene desinstalador. Para devolverle la tecla a Recortes, activa en la
+configuración de Windows **Usar la tecla Imprimir pantalla para abrir la captura de pantalla**: está
+en *Bluetooth y dispositivos* → *Teclado* o en *Accesibilidad* → *Teclado*, según la versión.
+
 <img src="docs/ayuda-recortes.png" width="600" alt="Aviso de bknshot con el botón para usar Impr Pant">
 
 ### Se abre Lightshot
 
-Clic derecho en su icono junto al reloj → *Options* → pestaña *Hotkeys*, y desmarca las casillas. Si
-ya no lo usas, desinstálalo.
+Desmarcar sus atajos puede no bastar. Lo recomendable es desinstalarlo desde *Configuración* →
+*Aplicaciones*. Si prefieres conservarlo, elige otro atajo para bknshot.
 
-<img src="docs/ayuda-lightshot.png" width="600" alt="Aviso de bknshot con los atajos de Lightshot desmarcados">
+<img src="docs/ayuda-lightshot.png" width="600" alt="Aviso de bknshot que recomienda desinstalar Lightshot">
 
 ### En el editor
 
