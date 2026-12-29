@@ -1,4 +1,4 @@
-use bknshot_application::{BRAND, ImageFormat, Notifications, Settings, ThemeChoice};
+use bknshot_application::{BRAND, ImageFormat, KeyConflict, Notifications, Settings, ThemeChoice};
 use bknshot_infrastructure::desktop;
 use bknshot_domain::Color;
 use eframe::egui::{self, Key, Popup, PopupCloseBehavior, RichText, Ui, vec2};
@@ -23,6 +23,10 @@ pub struct SettingsView {
     recording: Option<usize>,
     /// Atajos que el sistema rechazó.
     pub rejected: Vec<String>,
+    /// Programas que se quedan con `Impr Pant`.
+    pub conflicts: Vec<KeyConflict>,
+    /// Cuándo se miraron por última vez.
+    pub checked: Option<std::time::Instant>,
     pub curtain: crate::curtain::Curtain,
     logo: Option<egui::TextureHandle>,
 }
@@ -31,6 +35,7 @@ pub struct SettingsView {
 #[derive(Default)]
 pub struct SettingsRequest {
     pub choose_folder: bool,
+    pub claim_print_screen: bool,
 }
 
 pub fn pretty_hotkey(k: &str) -> String {
@@ -92,6 +97,9 @@ impl SettingsView {
                     ui.label(RichText::new("bknshot").font(strong(22.0)));
                 });
                 section(ui, t, i::KEYBOARD, "Atajos");
+                for &conflict in &self.conflicts {
+                    request.claim_print_screen |= crate::key_help::card(ui, t, conflict);
+                }
                 self.hotkeys(ui, t, s);
 
                 section(ui, t, i::FOLDER_OPEN, "Guardado");

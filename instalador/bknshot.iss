@@ -38,9 +38,12 @@ Name: "en"; MessagesFile: "compiler:Default.isl"
 [CustomMessages]
 es.Startup=Abrir bknshot al iniciar sesión
 en.Startup=Open bknshot at sign-in
+es.PrintScreen=Usar Impr Pant para bknshot (en lugar de Recortes)
+en.PrintScreen=Use Print Screen for bknshot (instead of Snipping Tool)
 
 [Tasks]
 Name: "inicio"; Description: "{cm:Startup}"
+Name: "imprpant"; Description: "{cm:PrintScreen}"
 Name: "escritorio"; Description: "{cm:CreateDesktopIcon}"; Flags: unchecked
 
 [Files]
@@ -54,6 +57,9 @@ Name: "{autodesktop}\bknshot"; Filename: "{app}\bknshot.exe"; Tasks: escritorio
 ; El mismo valor que escribe Ajustes. Al desinstalar se quita, lo creara quien lo creara.
 Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "bknshot"; ValueData: """{app}\bknshot.exe"" --background"; Tasks: inicio
 Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: none; ValueName: "bknshot"; Flags: uninsdeletevalue dontcreatekey
+; Impr Pant: lo escriben esta casilla o Ajustes. Al desinstalar, Windows vuelve a su valor por defecto.
+Root: HKCU; Subkey: "Control Panel\Keyboard"; ValueType: dword; ValueName: "PrintScreenKeyForSnippingEnabled"; ValueData: "0"; Tasks: imprpant
+Root: HKCU; Subkey: "Control Panel\Keyboard"; ValueType: none; ValueName: "PrintScreenKeyForSnippingEnabled"; Flags: uninsdeletevalue dontcreatekey
 
 [Run]
 Filename: "{app}\bknshot.exe"; Description: "{cm:LaunchProgram,bknshot}"; Flags: nowait postinstall skipifsilent

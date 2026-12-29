@@ -7,7 +7,7 @@ use std::sync::Arc;
 use std::sync::mpsc::{Sender, channel};
 
 use bknshot_application::{Command, FromUi, ImageStore, SettingsStore, ToUi};
-use bknshot_infrastructure::{Hotkeys, desktop};
+use bknshot_infrastructure::{Hotkeys, desktop, keyboard};
 
 use crate::graphics::Graphics;
 
@@ -67,8 +67,13 @@ pub fn run(
     instance.listen(move || on_request(Command::CaptureRegion));
 
     let mut this = Resident { settings, store, hotkeys, rejected, mailbox, ui: None, graphics: Graphics::OpenGl };
-    if greet || !this.rejected.is_empty() {
+    let taken = !keyboard::detect(&this.settings.load()).is_empty();
+    if greet || taken || !this.rejected.is_empty() {
         this.send(ToUi::Greet(this.rejected.clone()));
+    }
+    // Al abrirlo a mano se enseña cómo liberar la tecla; al iniciar sesión basta el aviso.
+    if greet && taken {
+        this.handle(Event::Command(Command::OpenSettings));
     }
     desktop::message_loop(|| events.try_iter().all(|e| this.handle(e)));
 }

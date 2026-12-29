@@ -67,8 +67,28 @@ bknshot vive en la bandeja del sistema: clic izquierdo para capturar, clic derec
 | `Mayús + Impr Pant` | Guardar la pantalla completa |
 | `Ctrl + Impr Pant` | Repetir la última zona |
 
-Si Lightshot u otro programa ya usa la tecla, bknshot avisa y deja elegir otra en Ajustes. Abrir el
-ejecutable por segunda vez también inicia una captura.
+Abrir el ejecutable por segunda vez también inicia una captura.
+
+## Si `Impr Pant` abre otro programa
+
+El instalador trae marcada la casilla **Usar Impr Pant para bknshot**. Si la tecla la sigue teniendo
+Recortes o Lightshot, bknshot lo avisa en Ajustes. Con otros programas avisa de que el atajo está
+ocupado. En cualquier caso se puede elegir otro atajo.
+
+### Se abre la herramienta Recortes
+
+Windows 11 lo hace por defecto. En Ajustes de bknshot, pulsa **Usar Impr Pant para bknshot**. Si
+Recortes se sigue abriendo, cierra sesión y vuelve a entrar. Al desinstalar, Windows recupera su
+comportamiento por defecto.
+
+<img src="docs/ayuda-recortes.png" width="600" alt="Aviso de bknshot con el botón para usar Impr Pant">
+
+### Se abre Lightshot
+
+Clic derecho en su icono junto al reloj → *Options* → pestaña *Hotkeys*, y desmarca las casillas. Si
+ya no lo usas, desinstálalo.
+
+<img src="docs/ayuda-lightshot.png" width="600" alt="Aviso de bknshot con los atajos de Lightshot desmarcados">
 
 ### En el editor
 

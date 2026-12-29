@@ -1,5 +1,11 @@
 # Cambios
 
+## 0.1.1
+
+- Detecta cuando `Impr Pant` abre Recortes o Lightshot y ayuda a liberarla desde Ajustes. Al abrir
+  el programa a mano, esa ventana aparece sola.
+- Con Recortes basta un botón, y el instalador trae una casilla para hacerlo al instalar.
+
 ## 0.1.0
 
 Primera versión.

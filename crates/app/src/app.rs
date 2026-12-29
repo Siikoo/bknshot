@@ -12,7 +12,7 @@ use bknshot_application::{
     Notifications, Notifier, PortResult, ScreenLayout, Settings, SettingsStore, ToUi,
 };
 use bknshot_domain::{RasterImage, Rect as ImageRect};
-use bknshot_infrastructure::desktop;
+use bknshot_infrastructure::{desktop, keyboard};
 use eframe::egui::{self, ViewportBuilder, ViewportCommand, ViewportId, pos2, vec2};
 
 use crate::curtain::Curtain;
@@ -69,6 +69,8 @@ impl Early {
 
 /// Margen antes de cerrarse, para que varias capturas seguidas no paguen el arranque.
 const LINGER: Duration = Duration::from_secs(10);
+/// Cada cuánto se vuelve a mirar, con Ajustes abierto, si otro programa sigue usando `Impr Pant`.
+const RECHECK: Duration = Duration::from_secs(1);
 
 struct ActiveEditor {
     view: EditorView,
@@ -166,6 +168,12 @@ impl App {
                     v.rejected = keys.clone();
                 }
                 self.rejected_hotkeys = keys;
+            }
+            ToUi::Greet(_) if !keyboard::detect(&self.settings).is_empty() => {
+                self.notify(Notice::error(
+                    "Otro programa usa Impr Pant",
+                    "Abre Ajustes desde el icono de la bandeja para ver cómo arreglarlo.",
+                ));
             }
             ToUi::Greet(rejected) if rejected.is_empty() => {
                 let key = pretty_hotkey(&self.settings.hotkey_region);
@@ -297,7 +305,9 @@ impl App {
                 if let Some(enabled) = desktop::launches_at_login() {
                     self.settings.launch_at_login = enabled;
                 }
-                self.settings_view.get_or_insert_default().rejected = self.rejected_hotkeys.clone();
+                let view = self.settings_view.get_or_insert_default();
+                view.rejected = self.rejected_hotkeys.clone();
+                view.conflicts = keyboard::detect(&self.settings);
                 ctx.send_viewport_cmd_to(settings_viewport(), ViewportCommand::Focus);
             }
             Command::Quit => ctx.send_viewport_cmd_to(ViewportId::ROOT, ViewportCommand::Close),
@@ -570,13 +580,24 @@ impl App {
         if new {
             desktop::center(SETTINGS_TITLE);
         }
-        let mut changed_keys = false;
+        // Tras el cambio se vuelve a mirar ya, y el residente registra la tecla de nuevo.
+        let claimed = request.claim_print_screen.then(keyboard::claim_print_screen);
+        if claimed.is_some() {
+            view.checked = None;
+        }
         let s = &self.settings;
         let keys = |s: &Settings| [&s.hotkey_region, &s.hotkey_full, &s.hotkey_last].map(String::clone);
-        if keys(&before) != keys(s) {
-            // Los atajos son del residente: los lee del archivo y contesta cuáles fallaron.
-            changed_keys = true;
+        // Los atajos son del residente: los lee del archivo y contesta cuáles fallaron.
+        let mut changed_keys = keys(&before) != keys(s);
+        // El arreglo se hace fuera del programa: se vuelve a mirar mientras la ventana está abierta.
+        if changed_keys || view.checked.is_none_or(|at| at.elapsed() >= RECHECK) {
+            let found = keyboard::detect(s);
+            // Si alguien suelta la tecla, hay que registrarla de nuevo.
+            changed_keys |= found != view.conflicts;
+            view.conflicts = found;
+            view.checked = Some(Instant::now());
         }
+        ctx.request_repaint_after(RECHECK);
         if (before.theme, before.accent) != (s.theme, s.accent) {
             self.theme = Theme::new(s);
             self.theme.apply(ctx, s.theme);
@@ -586,6 +607,14 @@ impl App {
         {
             self.settings.launch_at_login = before.launch_at_login;
             self.notify(Notice::error("No se cambió el inicio automático", e));
+        }
+        match claimed {
+            Some(Ok(())) => self.notify(Notice::info(
+                "Impr Pant es de bknshot",
+                "Si Recortes se sigue abriendo, cierra sesión y vuelve a entrar.",
+            )),
+            Some(Err(e)) => self.notify(Notice::error("No se pudo liberar Impr Pant", e.to_string())),
+            None => {}
         }
         if changed_keys {
             self.save_settings();

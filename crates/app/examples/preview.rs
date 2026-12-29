@@ -268,4 +268,35 @@ fn main() {
     });
     h.run_steps(4);
     h.render().unwrap().save(out.join("9-ajustes.png")).unwrap();
+
+    help(&out);
+}
+
+/// Las instrucciones para liberar `Impr Pant`, tal como se ven en Ajustes.
+fn help(out: &std::path::Path) {
+    let cases = [
+        ("ayuda-recortes", KeyConflict::SnippingTool, 190.0),
+        ("ayuda-lightshot", KeyConflict::Lightshot, 520.0),
+    ];
+    for (name, conflict, height) in cases {
+        let mut ready = false;
+        let mut h = Harness::builder()
+            .with_size(vec2(600.0, height))
+            .with_pixels_per_point(1.5)
+            .build_ui(move |ui| {
+                let t = Theme::new(&Settings::default());
+                if !ready {
+                    install_fonts(ui.ctx());
+                    t.apply(ui.ctx(), ThemeChoice::Dark);
+                    ready = true;
+                    return;
+                }
+                egui::Frame::new().fill(t.panel).inner_margin(24).show(ui, |ui| {
+                    ui.set_min_size(ui.available_size());
+                    bknshot_ui::key_help::card(ui, &t, conflict);
+                });
+            });
+        h.run_steps(4);
+        h.render().unwrap().save(out.join(format!("{name}.png"))).unwrap();
+    }
 }

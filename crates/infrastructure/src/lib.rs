@@ -7,6 +7,7 @@ pub mod desktop;
 pub mod fonts;
 pub mod hotkeys;
 pub mod icons;
+pub mod keyboard;
 pub mod notifier;
 pub mod ocr;
 pub mod printer;
