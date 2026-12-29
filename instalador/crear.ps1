@@ -1,4 +1,4 @@
-﻿# Compila bknshot y crea dist\bknshot-instalador.exe. Necesita Inno Setup 6:
+﻿# Compila bknshot y crea en dist\ el instalador y la versión portátil. Necesita Inno Setup 6:
 #   winget install JRSoftware.InnoSetup
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot
@@ -22,7 +22,7 @@ try {
     if (!$iscc) { throw 'Falta Inno Setup 6: winget install JRSoftware.InnoSetup' }
     & $iscc /Qp "/DVersion=$version" "/DExe=$root\target\dist\release\bknshot.exe" "$PSScriptRoot\bknshot.iss"
     if ($LASTEXITCODE) { throw 'No se pudo crear el instalador.' }
-    Copy-Item target/dist/release/bknshot.exe dist/bknshot.exe
+    Copy-Item target/dist/release/bknshot.exe "dist/bknshot-$version-portable.exe"
     Get-ChildItem dist | Select-Object Name, Length
 } finally {
     Pop-Location

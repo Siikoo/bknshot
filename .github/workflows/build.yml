@@ -47,9 +47,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          sha256sum bknshot-instalador.exe bknshot.exe > SHA256SUMS.txt
+          version="${GITHUB_REF_NAME#v}"
+          setup="bknshot-$version-setup.exe"
+          portable="bknshot-$version-portable.exe"
+          sha256sum "$setup" "$portable" > SHA256SUMS.txt
           {
-            echo "**\`bknshot-instalador.exe\`** es la opción recomendada. \`bknshot.exe\` es la versión portátil."
+            echo "**\`$setup\`** es la opción recomendada. \`$portable\` es la versión portátil."
             echo
             echo "Windows 10 u 11 de 64 bits. Los cambios están en [CHANGELOG.md](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/CHANGELOG.md)."
             echo
@@ -58,5 +61,5 @@ jobs:
             cat SHA256SUMS.txt
             echo '```'
           } > notas.md
-          gh release create "$GITHUB_REF_NAME" bknshot-instalador.exe bknshot.exe SHA256SUMS.txt \
-            --title "bknshot ${GITHUB_REF_NAME#v}" --notes-file notas.md --repo "$GITHUB_REPOSITORY"
+          gh release create "$GITHUB_REF_NAME" "$setup" "$portable" SHA256SUMS.txt \
+            --title "bknshot $version" --notes-file notas.md --repo "$GITHUB_REPOSITORY"

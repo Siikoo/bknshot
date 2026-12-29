@@ -22,6 +22,8 @@ DisableProgramGroupPage=yes
 DisableDirPage=yes
 LicenseFile=..\LICENSE
 SetupIconFile=..\crates\app\assets\bknshot.ico
+; En "Aplicaciones instaladas" solo el nombre: Windows ya muestra la versión debajo.
+UninstallDisplayName=bknshot
 UninstallDisplayIcon={app}\bknshot.exe
 WizardStyle=modern
 Compression=lzma2/max
@@ -29,7 +31,7 @@ SolidCompression=yes
 ; El programa no tiene ventanas y Windows tarda mucho en cerrarlo: se hace en [Code].
 CloseApplications=no
 OutputDir=..\dist
-OutputBaseFilename=bknshot-instalador
+OutputBaseFilename=bknshot-{#Version}-setup
 
 [Languages]
 Name: "es"; MessagesFile: "compiler:Languages\Spanish.isl"

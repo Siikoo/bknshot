@@ -11,7 +11,7 @@ Todo es local: sin subidas, sin cuentas y sin telemetría.
 [![Versión](https://img.shields.io/github/v/release/Siikoo/bknshot?label=versi%C3%B3n)](https://github.com/Siikoo/bknshot/releases/latest)
 [![Licencia MIT](https://img.shields.io/badge/licencia-MIT-blue)](LICENSE)
 
-### [Descargar para Windows](https://github.com/Siikoo/bknshot/releases/latest/download/bknshot-instalador.exe)
+### [Descargar para Windows](https://github.com/Siikoo/bknshot/releases/latest)
 
 </div>
 
@@ -35,8 +35,8 @@ Windows 10 u 11 de 64 bits. En [Releases](https://github.com/Siikoo/bknshot/rele
 
 | Archivo | Para qué |
 |---|---|
-| `bknshot-instalador.exe` | Instala para tu usuario, sin permisos de administrador |
-| `bknshot.exe` | Portátil: se abre sin instalar |
+| `bknshot-<versión>-setup.exe` | Instala para tu usuario, sin permisos de administrador |
+| `bknshot-<versión>-portable.exe` | Portátil: se abre sin instalar |
 | `SHA256SUMS.txt` | Sumas para comprobar las descargas |
 
 El programa no tiene firma digital, así que Windows puede mostrar «Windows protegió su PC». Se
@@ -48,7 +48,7 @@ continúa con *Más información* → *Ejecutar de todas formas*.
 En PowerShell, desde la carpeta de descarga:
 
 ```powershell
-Get-FileHash .\bknshot-instalador.exe -Algorithm SHA256
+Get-FileHash .\bknshot-0.1.2-setup.exe -Algorithm SHA256
 ```
 
 El resultado debe coincidir con la línea de ese archivo en `SHA256SUMS.txt`, sin importar mayúsculas.
