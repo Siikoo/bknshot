@@ -40,10 +40,11 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
           name: bknshot
-      - name: Publicar con sus sumas SHA256
+      - name: Publicar con sus notas y sumas SHA256
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -51,15 +52,6 @@ jobs:
           setup="bknshot-$version-setup.exe"
           portable="bknshot-$version-portable.exe"
           sha256sum "$setup" "$portable" > SHA256SUMS.txt
-          {
-            echo "**\`$setup\`** es la opción recomendada. \`$portable\` es la versión portátil."
-            echo
-            echo "Windows 10 u 11 de 64 bits. Los cambios están en [CHANGELOG.md](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/CHANGELOG.md)."
-            echo
-            echo "### SHA256"
-            echo '```'
-            cat SHA256SUMS.txt
-            echo '```'
-          } > notas.md
+          bash instalador/notas.sh "$version" SHA256SUMS.txt > notas.md
           gh release create "$GITHUB_REF_NAME" "$setup" "$portable" SHA256SUMS.txt \
             --title "bknshot $version" --notes-file notas.md --repo "$GITHUB_REPOSITORY"
